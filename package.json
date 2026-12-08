@@ -1,0 +1,16 @@
+{
+  "name": "a-ultima-aula",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Última Aula - jogo para iOS",
+  "scripts": {
+    "build": "echo Build web concluido"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  }
+}
