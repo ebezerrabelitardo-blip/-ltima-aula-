@@ -1,0 +1,70 @@
+name: Criar IPA - A Última Aula
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compilar aplicativo iOS
+    runs-on: macos-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar dependências
+        run: npm install
+
+      - name: Criar projeto iOS
+        run: npx cap add ios
+
+      - name: Sincronizar jogo
+        run: npx cap sync ios
+
+      - name: Compilar aplicativo
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Criar arquivo IPA
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/App.app"
+
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Erro: aplicativo não encontrado"
+            exit 1
+          fi
+
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/App.app
+
+          cd build
+          zip -r A-Ultima-Aula.ipa Payload
+
+      - name: Disponibilizar IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: A-Ultima-Aula-IPA
+          path: build/A-Ultima-Aula.ipa
+          if-no-files-found: error
+          retention-days: 14
